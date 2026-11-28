@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unzip project
+        run: unzip -o NFX-CORE-android.zip
+
+      - name: Use new index.html if present
+        run: if [ -f index.html ]; then cp index.html android/app/src/main/assets/index.html; fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Build
+        run: gradle -p android assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NFX-CORE-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
